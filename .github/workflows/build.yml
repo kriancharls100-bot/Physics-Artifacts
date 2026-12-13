@@ -36,12 +36,25 @@ jobs:
           fi
           mkdir extracted
           unzip -q "${archives[0]}" -d extracted
-          project_dir="$(find extracted -name build.gradle -printf '%h\n' | head -n 1)"
+          project_dir="$(find extracted -name build.gradle -printf '%h\\n' | head -n 1)"
           if [ -z "$project_dir" ]; then
             echo "Could not find build.gradle inside uploaded ZIP."
             exit 1
           fi
           echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
+
+      - name: Fix boxed Long conversions
+        run: |
+          source_file="$PROJECT_DIR/src/main/java/com/physicsartifacts/entity/PhysicsBodyEntity.java"
+          python3 - "$source_file" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          source = source.replace("(int) (k >> 32)", "(int) (k.longValue() >> 32)")
+          source = source.replace("(int) k", "(int) k.longValue()")
+          path.write_text(source)
+          PY
 
       - name: Build mod JAR
         run: gradle -p "$PROJECT_DIR" build --no-daemon
