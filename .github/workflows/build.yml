@@ -36,7 +36,7 @@ jobs:
           fi
           mkdir extracted
           unzip -q "${archives[0]}" -d extracted
-          project_dir="$(find extracted -name build.gradle -printf '%h\\n' | head -n 1)"
+          project_dir="$(find extracted -name build.gradle -printf '%h\n' | head -n 1)"
           if [ -z "$project_dir" ]; then
             echo "Could not find build.gradle inside uploaded ZIP."
             exit 1
